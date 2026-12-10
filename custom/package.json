@@ -10,7 +10,7 @@
   "license": "ISC",
   "description": "",
   "dependencies": {
-    "@git-diff-view/file": "^0.0.35",
-    "@git-diff-view/vue": "^0.0.35"
+    "@git-diff-view/file": "^0.1.8",
+    "@git-diff-view/vue": "^0.1.8"
   }
 }

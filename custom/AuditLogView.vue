@@ -121,4 +121,13 @@ watch(theme, (t) => {
   --diff-del-content-highlight--: theme('colors.darkDangerBorder');
   color: theme('colors.darkShowTableBodyText');
 }
+
+/* since 0.1.x the library colours the line rows, so set the text colour there too */
+.af-audit-log-diff .diff-tailwindcss-wrapper[data-theme="light"] .diff-style-root [data-state] {
+  color: theme('colors.lightShowTableBodyText');
+}
+
+.af-audit-log-diff .diff-tailwindcss-wrapper[data-theme="dark"] .diff-style-root [data-state] {
+  color: theme('colors.darkShowTableBodyText');
+}
 </style>
