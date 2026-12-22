@@ -23,7 +23,7 @@ export interface PluginOptions extends PluginsCommonOptions {
 
         /** 
          * Should be name of column were plugin will store data.
-         * Column should be of type string.
+         * Column should be of type JSON.
         */
         resourceDataColumnName: string
 
