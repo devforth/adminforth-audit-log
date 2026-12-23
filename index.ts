@@ -76,7 +76,7 @@ export default class AuditLogPlugin extends AdminForthPlugin {
     try {
       const apiUrl = `https://ipinfo.io/${clientIp}/json`;
       
-      const response = await fetch(apiUrl);
+      const response = await fetch(apiUrl, { signal: AbortSignal.timeout(2000) });
       if (response.status !== 200) {
         return null;
       }   
@@ -164,7 +164,7 @@ export default class AuditLogPlugin extends AdminForthPlugin {
       [this.options.resourceColumns.resourceUserIdColumnName]: user.pk,
       [this.options.resourceColumns.resourceRecordIdColumnName]: recordId,
       // utc iso string
-      [this.options.resourceColumns.resourceCreatedColumnName]: dayjs.utc().format(),
+      [this.options.resourceColumns.resourceCreatedColumnName]: dayjs.utc().toISOString(),
       ...executedByRecord(this.options, user),
       ...(clientIp ? {[this.options.resourceColumns.resourceIpColumnName!]: clientIp} : {}),
       ...(country ? {[this.options.resourceColumns.resourceCountryColumnName!]: country } : {}),
@@ -220,7 +220,7 @@ export default class AuditLogPlugin extends AdminForthPlugin {
       [this.options.resourceColumns.resourceDataColumnName]: { 'oldRecord': oldData || {}, 'newRecord': data },
       [this.options.resourceColumns.resourceUserIdColumnName]: user.pk,
       [this.options.resourceColumns.resourceRecordIdColumnName]: recordId,
-      [this.options.resourceColumns.resourceCreatedColumnName]: dayjs.utc().format(),
+      [this.options.resourceColumns.resourceCreatedColumnName]: dayjs.utc().toISOString(),
       ...executedByRecord(this.options, user),
       ...(clientIp ? {[this.options.resourceColumns.resourceIpColumnName!]: clientIp} : {}),
       ...(country ? {[this.options.resourceColumns.resourceCountryColumnName!]: country } : {}),
