@@ -104,15 +104,28 @@ export default class AuditLogPlugin extends AdminForthPlugin {
     const recordId = encodeRecordId(resource, { ...(oldRecord || {}), ...(data || {}) });
     const connector = this.adminforth.connectors[resource.dataSource];
     
-    const newRecord = action == AllowedActionsEnum.delete ? {} : (await connector.getRecordByPrimaryKey(resource, recordId)) || {};
+    // log known columns only: app code may pass raw rows with undeclared fields to updateResourceRecord/deleteResourceRecord.
+    // dataSourceColumns adds the password hash column core registers at login, so it is masked below like any backendOnly column
+    const columns = [...resource.columns, ...resource.dataSourceColumns.filter((d) => !resource.columns.some((c) => c.name === d.name))];
+    const declaredOnly = (record?: Record<string, any> | null) => {
+      const result: Record<string, any> = {};
+      for (const c of columns) {
+        if (record && c.name in record) {
+          result[c.name] = record[c.name];
+        }
+      }
+      return result;
+    };
+
+    const newRecord = action == AllowedActionsEnum.delete ? {} : declaredOnly(await connector.getRecordByPrimaryKey(resource, recordId));
     if (action !== AllowedActionsEnum.delete) {
-      oldRecord = JSON.parse(JSON.stringify(oldRecord || {})) as Record<string, any>;
+      oldRecord = JSON.parse(JSON.stringify(declaredOnly(oldRecord))) as Record<string, any>;
     } else {
-      oldRecord = data
+      oldRecord = declaredOnly(data);
     }
 
     if (action !== AllowedActionsEnum.delete) {
-        const columnsNamesList = resource.columns.map((c) => c.name);
+        const columnsNamesList = columns.map((c) => c.name);
         columnsNamesList.forEach((key) => {
             if (JSON.stringify(oldRecord[key]) == JSON.stringify(newRecord[key])) {
                 delete oldRecord[key];
@@ -122,11 +135,12 @@ export default class AuditLogPlugin extends AdminForthPlugin {
     }
 
     const checks = await Promise.all(
-      resource.columns.map(async (c) => {
+      columns.map(async (c) => {
         if (typeof c.backendOnly === "function") {
           const result = await c.backendOnly({
             adminUser: user,
             resource,
+            // no pk on purpose: other admins read the log, so an owner-only rule must not unmask the writer's own record
             meta: {},
             source: ActionCheckSource.ShowRequest,
             adminforth: this.adminforth,

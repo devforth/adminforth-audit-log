@@ -34,7 +34,8 @@
     "dayjs": "^1.11.23"
   },
   "scripts": {
-    "build": "tsc && rsync -av --exclude 'node_modules' custom dist/"
+    "build": "tsc && rsync -av --exclude 'node_modules' custom dist/",
+    "test": "tsc && node --test test/*.test.mjs"
   },
   "peerDependencies": {
     "adminforth": "^4.22.0"
