@@ -210,6 +210,7 @@ export default class AuditLogPlugin extends AdminForthPlugin {
         const similarResource = this.adminforth.config.resources.find((r) => r.resourceId.includes(resourceId));
         throw new Error(`Resource ${resourceId} not found. Did you mean ${similarResource?.resourceId}?`)
       }
+      if (this.options.excludeResourceIds?.includes(resourceId)) return { ok: true };
     }
 
     const { country, clientIp } = await this.getIpAndCountry(headers || {});
@@ -245,6 +246,10 @@ export default class AuditLogPlugin extends AdminForthPlugin {
     this.adminforth.config.resources.forEach((resource) => {
 
       if (this.options.excludeResourceIds?.includes(resource.resourceId)) {
+        return;
+      }
+      // two logs which record each other never stop
+      if (resource !== resourceConfig && resource.plugins?.some((p) => p instanceof AuditLogPlugin && !p.options.excludeResourceIds?.includes(resourceConfig.resourceId))) {
         return;
       }
       
