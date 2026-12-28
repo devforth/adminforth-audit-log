@@ -6,7 +6,7 @@
            text-left text-sm leading-5"
   >
     <IconHistory
-      class="w-4 h-4 shrink-0 text-lightInputIconColor dark:text-darkInputIconColor"
+      class="w-4 h-4 shrink-0 text-text-muted"
     />
     <span class="whitespace-nowrap">
       {{ meta?.title || 'Edit History' }}

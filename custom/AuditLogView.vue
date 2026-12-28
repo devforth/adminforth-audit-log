@@ -52,7 +52,7 @@ watch(theme, (t) => {
 <template>
   <div
     v-if="diffFile"
-    class="af-audit-log-diff overflow-hidden rounded-default border border-lightCardBorder dark:border-darkCardBorder"
+    class="af-audit-log-diff overflow-hidden rounded-default border border-border"
   >
     <DiffView
       :diff-file="diffFile"
@@ -63,71 +63,45 @@ watch(theme, (t) => {
       :diff-view-font-size="13"
     />
   </div>
-  <p v-else-if="!hasChanges" class="text-lightShowTableUnderHeadingText dark:text-darkShowTableUnderHeadingText">
+  <p v-else-if="!hasChanges" class="text-text-muted">
     {{ $t('No changes to display') }}
   </p>
 </template>
 
 <style>
+@reference "@/index.css";
+
 /* the diff view sets Menlo inline */
 .af-audit-log-diff .unified-diff-table-wrapper {
-  font-family: theme('fontFamily.mono') !important;
+  font-family: var(--font-family-mono) !important;
 }
 
-.af-audit-log-diff .diff-tailwindcss-wrapper[data-theme="light"] .diff-style-root {
-  --diff-border--: theme('colors.lightCardBorder');
-  --diff-plain-content--: theme('colors.lightCardBackground');
-  --diff-plain-lineNumber--: theme('colors.lightCardBackground');
-  --diff-plain-lineNumber-color--: theme('colors.lightInputPlaceholderText');
-  --diff-expand-content--: theme('colors.lightCardBackgroundHover');
-  --diff-expand-lineNumber--: theme('colors.lightCardBackgroundHover');
-  --diff-expand-lineNumber-color--: theme('colors.lightInputPlaceholderText');
-  --diff-empty-content--: theme('colors.lightCardBackgroundHover');
-  --diff-hunk-content--: theme('colors.lightCardBackgroundHover');
-  --diff-hunk-lineNumber--: theme('colors.lightCardBackgroundHover');
-  --diff-hunk-lineNumber-hover--: theme('colors.lightPrimary');
-  --diff-hunk-content-color--: theme('colors.lightShowTableUnderHeadingText');
-  --diff-add-widget--: theme('colors.lightPrimary');
-  --diff-add-widget-color--: theme('colors.lightPrimaryContrast');
-  --diff-add-content--: theme('colors.lightSuccessSoft');
-  --diff-add-lineNumber--: theme('colors.lightSuccessSoft');
-  --diff-add-content-highlight--: theme('colors.lightSuccessBorder');
-  --diff-del-content--: theme('colors.lightDangerSoft');
-  --diff-del-lineNumber--: theme('colors.lightDangerSoft');
-  --diff-del-content-highlight--: theme('colors.lightDangerBorder');
-  color: theme('colors.lightShowTableBodyText');
-}
-
-.af-audit-log-diff .diff-tailwindcss-wrapper[data-theme="dark"] .diff-style-root {
-  --diff-border--: theme('colors.darkCardBorder');
-  --diff-plain-content--: theme('colors.darkCardBackground');
-  --diff-plain-lineNumber--: theme('colors.darkCardBackground');
-  --diff-plain-lineNumber-color--: theme('colors.darkInputPlaceholderText');
-  --diff-expand-content--: theme('colors.darkCardBackgroundHover');
-  --diff-expand-lineNumber--: theme('colors.darkCardBackgroundHover');
-  --diff-expand-lineNumber-color--: theme('colors.darkInputPlaceholderText');
-  --diff-empty-content--: theme('colors.darkCardBackgroundHover');
-  --diff-hunk-content--: theme('colors.darkCardBackgroundHover');
-  --diff-hunk-lineNumber--: theme('colors.darkCardBackgroundHover');
-  --diff-hunk-lineNumber-hover--: theme('colors.darkPrimary');
-  --diff-hunk-content-color--: theme('colors.darkShowTableUnderHeadingText');
-  --diff-add-widget--: theme('colors.darkPrimary');
-  --diff-add-widget-color--: theme('colors.darkPrimaryContrast');
-  --diff-add-content--: theme('colors.darkSuccessSoft');
-  --diff-add-lineNumber--: theme('colors.darkSuccessSoft');
-  --diff-add-content-highlight--: theme('colors.darkSuccessBorder');
-  --diff-del-content--: theme('colors.darkDangerSoft');
-  --diff-del-lineNumber--: theme('colors.darkDangerSoft');
-  --diff-del-content-highlight--: theme('colors.darkDangerBorder');
-  color: theme('colors.darkShowTableBodyText');
+.af-audit-log-diff .diff-tailwindcss-wrapper[data-theme] .diff-style-root {
+  --diff-border--: var(--border);
+  --diff-plain-content--: var(--surface);
+  --diff-plain-lineNumber--: var(--surface);
+  --diff-plain-lineNumber-color--: var(--text-faint);
+  --diff-expand-content--: var(--surface-subtle);
+  --diff-expand-lineNumber--: var(--surface-subtle);
+  --diff-expand-lineNumber-color--: var(--text-faint);
+  --diff-empty-content--: var(--surface-subtle);
+  --diff-hunk-content--: var(--surface-subtle);
+  --diff-hunk-lineNumber--: var(--surface-subtle);
+  --diff-hunk-lineNumber-hover--: var(--primary);
+  --diff-hunk-content-color--: var(--text-muted);
+  --diff-add-widget--: var(--primary);
+  --diff-add-widget-color--: var(--on-primary);
+  --diff-add-content--: var(--success-soft);
+  --diff-add-lineNumber--: var(--success-soft);
+  --diff-add-content-highlight--: var(--success-border);
+  --diff-del-content--: var(--danger-soft);
+  --diff-del-lineNumber--: var(--danger-soft);
+  --diff-del-content-highlight--: var(--danger-border);
+  color: var(--text);
 }
 
 /* since 0.1.x the library colours the line rows, so set the text colour there too */
-.af-audit-log-diff .diff-tailwindcss-wrapper[data-theme="light"] .diff-style-root [data-state] {
-  color: theme('colors.lightShowTableBodyText');
-}
-
-.af-audit-log-diff .diff-tailwindcss-wrapper[data-theme="dark"] .diff-style-root [data-state] {
-  color: theme('colors.darkShowTableBodyText');
+.af-audit-log-diff .diff-tailwindcss-wrapper[data-theme] .diff-style-root [data-state] {
+  color: var(--text);
 }
 </style>

@@ -37,7 +37,7 @@
     "build": "tsc && rsync -av --exclude 'node_modules' custom dist/"
   },
   "peerDependencies": {
-    "adminforth": "^4.22.0"
+    "adminforth": "^5.0.0"
   },
   "release": {
     "plugins": [
