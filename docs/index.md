@@ -36,7 +36,7 @@ model audit_logs {
   id                String      @id
   created_at        DateTime  /// timestamp of applied change
   resource_id       String    /// identifier of resource where change were applied
-  user_id           String    /// identifier of user who made the changes
+  user_id           String?   /// identifier of user who made the changes, empty for changes made by code without a user
   action            String    /// type of change (create, edit, delete)
   diff              String?   /// delta betwen before/after versions
   record_id         String?   /// identifier of record that been changed
@@ -215,6 +215,10 @@ plugins: [
 
 The list and the show page render the column with the logo of the agent: Claude Code, Codex or Gemini, or a bot icon for `af-agent` and other MCP clients, e.g. `codex@1.2.3 · Production Codex` with the Codex logo. Set your own `components` on the column to render it differently.
 
+
+## Changes made without a user
+
+Changes made by your own code with `asSystem()` and no `adminUser`, for example in a cron job, are logged with an empty user. The user column must be nullable for this. If your table has it as NOT NULL, the change is still saved, but its log record is not, and an error is written to the server log.
 
 ## Logging custom actions
 
@@ -411,7 +415,7 @@ model audit_logs {
   id                String      @id
   created_at        DateTime  /// timestamp of applied change
   resource_id       String    /// identifier of resource where change were applied
-  user_id           String    /// identifier of user who made the changes
+  user_id           String?   /// identifier of user who made the changes, empty for changes made by code without a user
   action            String    /// type of change (create, edit, delete)
   diff              String?   /// delta betwen before/after versions
   record_id         String?   /// identifier of record that been changed
@@ -466,7 +470,7 @@ model audit_logs {
   id                String      @id
   created_at        DateTime  /// timestamp of applied change
   resource_id       String    /// identifier of resource where change were applied
-  user_id           String    /// identifier of user who made the changes
+  user_id           String?   /// identifier of user who made the changes, empty for changes made by code without a user
   action            String    /// type of change (create, edit, delete)
   diff              String?   /// delta betwen before/after versions
   record_id         String?   /// identifier of record that been changed

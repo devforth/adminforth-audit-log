@@ -31,6 +31,7 @@ export interface PluginOptions extends PluginsCommonOptions {
          * Should be name of column were plugin will store user id.
          * Column should be same type as type of column where user id is stored.
          * E.g. is user id is stored as UUID, then this column should be of type UUID.
+         * Should be nullable: changes made by your own code without a user are logged without a user id.
         */
         resourceUserIdColumnName: string
 

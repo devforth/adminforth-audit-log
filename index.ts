@@ -14,9 +14,9 @@ dayjs.extend(utc);
 
 type AdminUserWithExecutor = AdminUser & { executedBy?: string };
 
-function executedByRecord(options: PluginOptions, user: AdminUser): Record<string, string> {
+function executedByRecord(options: PluginOptions, user?: AdminUser): Record<string, string> {
   const columnName = options.resourceColumns.resourceExecutedByColumnName;
-  const executedBy = (user as AdminUserWithExecutor).executedBy;
+  const executedBy = (user as AdminUserWithExecutor | undefined)?.executedBy;
   return columnName && executedBy ? { [columnName]: executedBy } : {};
 }
 
@@ -94,8 +94,8 @@ export default class AuditLogPlugin extends AdminForthPlugin {
 
     return null;
   }
-  createLogRecord = async (resource: AdminForthResource, action: AllowedActionsEnum | string, data: Record<string, any>, user: AdminUser, oldRecord?: Record<string, any>, extra?: HttpExtra) => {
-    if (user.isExternalUser) {
+  createLogRecord = async (resource: AdminForthResource, action: AllowedActionsEnum | string, data: Record<string, any>, user?: AdminUser, oldRecord?: Record<string, any>, extra?: HttpExtra) => {
+    if (user?.isExternalUser) {
       // audit log does not support logging for external (non-adminforth) users.
       return { ok: true };
     }
@@ -137,6 +137,10 @@ export default class AuditLogPlugin extends AdminForthPlugin {
     const checks = await Promise.all(
       columns.map(async (c) => {
         if (typeof c.backendOnly === "function") {
+          if (!user) {
+            // a write from code without a user: nobody to check, so the value stays hidden
+            return { col: c, result: true };
+          }
           const result = await c.backendOnly({
             adminUser: user,
             resource,
@@ -175,7 +179,7 @@ export default class AuditLogPlugin extends AdminForthPlugin {
       [this.options.resourceColumns.resourceIdColumnName]: resource.resourceId,
       [this.options.resourceColumns.resourceActionColumnName]: action,
       [this.options.resourceColumns.resourceDataColumnName]: { 'oldRecord': oldRecord || {}, 'newRecord': newRecord },
-      [this.options.resourceColumns.resourceUserIdColumnName]: user.pk,
+      [this.options.resourceColumns.resourceUserIdColumnName]: user?.pk ?? null,
       [this.options.resourceColumns.resourceRecordIdColumnName]: recordId,
       // utc iso string
       [this.options.resourceColumns.resourceCreatedColumnName]: dayjs.utc().toISOString(),
@@ -183,7 +187,9 @@ export default class AuditLogPlugin extends AdminForthPlugin {
       ...(clientIp ? {[this.options.resourceColumns.resourceIpColumnName!]: clientIp} : {}),
       ...(country ? {[this.options.resourceColumns.resourceCountryColumnName!]: country } : {}),
     }
-    const { error } = await this.adminforth.resource(this.auditLogResource).asSystem({ adminUser: user }).create(record);
+    // the change is already saved, so a refused entry (e.g. NOT NULL user column and no user) must not fail it
+    const { error } = await this.adminforth.resource(this.auditLogResource).asSystem({ adminUser: user }).create(record)
+      .catch((e) => ({ error: e }));
     if (error) {
       afLogger.error(`AuditLogPlugin: Error creating log record for resource ${resource.resourceId} action ${action} recordId ${recordId}: ${error}`);
     }
@@ -196,7 +202,7 @@ export default class AuditLogPlugin extends AdminForthPlugin {
    * @param recordId - The recordId of the record that the action is being performed on. Can be null if the action is not related to a specific record.
    * @param actionId - The id of the action being performed, can be random string
    * @param data - The data to be stored in the audit log
-   * @param user - The adminUser user performing the action
+   * @param user - The adminUser user performing the action. Skip it for actions of your own code, e.g. a cron job
    */
   logCustomAction = async (params: {
       resourceId: string | null, 
@@ -204,12 +210,12 @@ export default class AuditLogPlugin extends AdminForthPlugin {
       actionId: string,
       oldData: Object | null,
       data: Object,
-      user: AdminUser,
+      user?: AdminUser,
       headers?: Record<string, string>
   }) => {
       const { resourceId, recordId, actionId, oldData, data, user, headers } = params;
 
-      if (user.isExternalUser) {
+      if (user?.isExternalUser) {
         return { ok: true };
       }
 
@@ -233,7 +239,7 @@ export default class AuditLogPlugin extends AdminForthPlugin {
       [this.options.resourceColumns.resourceIdColumnName]: resourceId,
       [this.options.resourceColumns.resourceActionColumnName]: actionId,
       [this.options.resourceColumns.resourceDataColumnName]: { 'oldRecord': oldData || {}, 'newRecord': data },
-      [this.options.resourceColumns.resourceUserIdColumnName]: user.pk,
+      [this.options.resourceColumns.resourceUserIdColumnName]: user?.pk ?? null,
       [this.options.resourceColumns.resourceRecordIdColumnName]: recordId,
       [this.options.resourceColumns.resourceCreatedColumnName]: dayjs.utc().toISOString(),
       ...executedByRecord(this.options, user),
